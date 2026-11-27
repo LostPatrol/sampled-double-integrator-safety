@@ -1,0 +1,9 @@
+/.venv/
+/agent/
+/MEMORY.md
+/AGENTS.md
+/AGENT_HANDOFF.md
+__pycache__/
+*.py[cod]
+.env
+.DS_Store

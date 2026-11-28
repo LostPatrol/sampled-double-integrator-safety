@@ -12,6 +12,8 @@ This project studies robust safety for a one-dimensional double integrator with 
 
 ## Reproduce the checks
 
+The expanded snapshot includes a [research synopsis](RESULTS.md) and five additional reproduction scripts covering the affine-word outer bounds, local capture, wall speed, and quantitative certificates.
+
 Use Node.js 24. The scripts depend only on built-in modules.
 
 ```powershell

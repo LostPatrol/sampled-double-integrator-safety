@@ -1,0 +1,568 @@
+% Automatica regular-paper draft. Build with latexmk -pdf paper.tex.
+% Author names, affiliations, and declarations are to be supplied by the authors.
+\documentclass[5p,times,authoryear,nopreprintline]{elsarticle}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\hypersetup{pdftitle={Robust travel limits and critical safety kernels of sampled double integrators}}
+
+\begin{document}
+\begin{frontmatter}
+\title{Robust travel limits and critical safety kernels of sampled double integrators}
+% \author[aff]{Author name\corref{cor}}
+% \ead{corresponding.author@example.org}
+% \cortext[cor]{Corresponding author.}
+% \affiliation[aff]{organization={Institution},city={City},country={Country}}
+
+\begin{abstract}
+We study a damped double integrator with zero-order-hold control, bounded matched disturbance, input saturation, and a continuous position constraint. We give the exact minimum travel length for which any causal sampled controller can keep the system safe. The undamped limit has a piecewise closed form. With positive damping, the optimum follows from a scalar convex minimization, and a finite braking and reversal cycle attains it. We characterize the maximal safe set by affine pullbacks and a scalar test for an action shared by the two extreme disturbance branches. At the travel limit, the reversal cycle exposes a unique support point. The eigenvalues of its return map determine the exact logarithmic depth of fixed-seed certificates. A curved segment of the true boundary yields a matching lower bound on the number of segments in piecewise-linear certificates. Increasing travel above the limit gives three distinct orders of improvement in the maximum safe speed, determined by whether the last control saturates and whether its multiplier vanishes.
+\end{abstract}
+
+\begin{keyword}
+Sampled-data systems \sep Robust controlled invariance \sep
+Input saturation \sep Safety verification \sep Peak-to-peak performance
+\end{keyword}
+\end{frontmatter}
+
+\section{Introduction}\label{sec:intro}
+
+An axis with limited travel must withstand disturbances even when the controller can change its command only at sampling times. The pertinent feasibility question is whether any initial position and velocity can be kept safe indefinitely. The pertinent state-domain question is which initial states admit such a guarantee. A sample-to-sample calculation may miss the position peak where the velocity reverses inside a hold. That peak can change both the minimum feasible travel and the boundary of the maximum safe set.
+
+Robust invariance and finite-horizon predecessor calculations provide the general background \citep{Blanchini1999,EliaDahleh2000,RunggerTabuada2017}. Sampled-data peak-to-peak control treats continuous-time output performance under digital control \citep{BamiehDahlehPearson1993}. Sampled-data safety synthesis treats the full intersample trajectory through sampled-data discriminating kernels \citep{MitchellEtAl2013} and certified capture sets for a specified terminal feedback \citep{GruberAlthoff2021}. Hold invariance gives another approach to quantifying the effect of sampling on safety \citep{SchutzEtAl2025}. Here the scalar acceleration channel is shared by the input and the disturbance, and the hard input limit is independent of the travel constraint. The goal is a parameterized sharp bound over all causal policies together with the maximum set of initial conditions at that bound. The natural sampled peak formulation observes one state coordinate, with a separate input constraint, and has a rank-one disturbance channel. In particular, the full-state rank assumptions of the infinite-horizon synthesis theorem in \citet{EliaDahleh2000} do not apply directly to that formulation.
+
+The minimum travel is determined by a finite braking cycle in which the last disturbance flips the velocity direction. Section~\ref{sec:threshold} proves a scalar formula and constructs an invariant polygon attaining the bound. Section~\ref{sec:kernel} eliminates the shared control on a return line to recover the entire maximal set, including states outside the polygon. Section~\ref{sec:structure} uses the same cycle to obtain an exposed support point and a curved boundary arc. The resulting spectral gap governs the depth of the certificates in Section~\ref{sec:certificates}. Section~\ref{sec:sensitivity} uses the cycle and its last input constraint to determine the gain in safe speed as travel is increased. Section~\ref{sec:examples} gives one- and two-hold examples and quantifies the effect of intersample peaks.
+
+\section{Model and the continuous-feedback benchmark}\label{sec:model}
+
+Consider
+\begin{equation}\label{eq:model}
+ \dot p=v,\qquad \dot v=-\gamma v+u+w,\qquad 0\le p(t)\le L ,
+\end{equation}
+where $\gamma\ge0$, $0<D<U$, and $|w(t)|\le D$ almost everywhere. At time $jh$, with $h>0$ fixed, a controller observes the exact state and chooses $u_j\in[-U,U]$ from information available at that time. The command is held until $(j+1)h$. The disturbance on this interval is any measurable signal in the prescribed bounds. Let $K_L$ denote the set of initial states for which such a policy keeps \eqref{eq:model} safe for all time and for every disturbance. We use centered position $x=p-W$ with $W=L/2$, and write $X=(x,v)$. Let $K_{\rm ct}$ denote the corresponding set with continuous state feedback.
+
+Write $a=U-D$, $b=U+D$, and
+\[
+ E_t=e^{-\gamma t},\qquad A_t=\int_0^t E_s\,ds,\qquad
+ C_t=\int_0^t A_s\,ds .
+\]
+An omitted subscript denotes evaluation at $h$. Put $d=C/A$, $k=h-d=A-dE$, $\rho=2DA$, and $\ell=2DC=d\rho$. For constant net input $q$, the hold endpoint is
+\begin{equation}\label{eq:hold}
+ \Phi(X,q)=(x+Av+Cq,Ev+Aq),\quad
+ x'=x+kv+dv'.
+\end{equation}
+Position and velocity kernels are nonnegative. For each fixed action and time, the two trajectories for $w=\pm D$ bound both coordinates of every disturbed trajectory. Thus checking these constants is exact for position and for endpoint half-spaces whose two coefficients are both nonnegative or both nonpositive.
+
+The maximal set is the intersection of the nested finite-horizon sets formed by robust predecessors. The predecessor requires one command for the entire hold, position safety throughout it, and return to the prescribed target at the sampling time. Each finite-horizon state-action graph is closed and convex because all fixed-disturbance constraints are closed and convex in state and action. Commands at a state in the intersection admit a common limit by compactness of $[-U,U]$. This gives the invariance of the intersection and proves the infinite-horizon claim. The first predecessor already imposes $|v|\le V_{\rm b}:=(2W+Cb)/A$, by \eqref{eq:hold}. The maximal set and its viable state-action graph are therefore compact, convex, and centrally symmetric under simultaneous reflection of state and action.
+
+\begin{proposition}[Exact preservation of the continuous safe set]\label{prop:preserve}
+Write $v_+=\max(v,0)$ and define
+$\phi_a(s)=\int_0^s q/(a+\gamma q)\,dq$ for $s\ge0$. In physical coordinates,
+\[
+ K_{\rm ct}=\{(p,v):\phi_a((-v)_+)\le p\le L-\phi_a(v_+)\}.
+\]
+The equality $K_L=K_{\rm ct}$ in common coordinates holds if and only if $bC+\phi_a(bA)\le L$. For $\gamma=0$ the largest period preserving the full set is $\sqrt{La/[U(U+D)]}$.
+\end{proposition}
+
+\begin{proof}
+The shortest stopping distance under the disturbance directed towards the approached wall is $\phi_a$. On the right boundary $p=L-\phi_a(v)$ with $v\ge0$, hold $u=-U$. Under $+D$, the trajectory follows that boundary until it stops and then moves left. This preserves the upper stopping-distance inequality. Under $-D$, while the velocity is positive, the lower inequality follows from monotonicity of position. At a phase $t$ with reversed velocity the lower stopping-distance margin equals
+\[
+ L-bC_t+A_t v-\phi_a(v)-\phi_a(bA_t-E_tv).
+\]
+It is concave for $0\le v\le bA_t/E_t$. The margin is at least $L-bC_t-\phi_a(bA_t)$ at each endpoint. For the nonzero endpoint use $\phi_a(v)-\phi_a(E_tv)\le A_t v$, from $\phi_a'\le1/\gamma$ or $E_t=1$ in the undamped case. The bound is nonnegative by the stated condition. Reflection and convex combinations cover the entire set, and the coefficient signs permit arbitrary measurable disturbances. The condition holds for sufficiently small $h$, which also proves continuous-feedback sufficiency. For necessity take the right boundary with $v>0$ arbitrarily small. The action is forced to be $-U$ because the $+D$ stopping point would otherwise exceed $L$ before the end of the hold. With actual disturbance $-D$, the endpoint tends to $(L-bC,-bA)$ as $v\downarrow0$. If the condition fails, small positive $v$ gives an endpoint outside even $K_{\rm ct}$.
+\end{proof}
+
+\section{The exact minimum travel}\label{sec:threshold}
+
+For $s\ge0$ define the fastest sampled braking sequence
+\begin{align*}
+ \beta_0(s)&=s,\qquad \beta_{j+1}(s)=E\beta_j(s)-aA,\\
+ F(s)&=ks+h\sum_{j\ge1}(\beta_j(s))_+ .
+\end{align*}
+The sum is locally finite. $F$ is the displacement obtained by using maximum braking up to the first hold on which the speed can reach zero, and adjusting that last command to end at zero. Set $L_0=\ell+F(\rho)$. For a positive start speed $V$ and a final speed $-z$ on one constant-input hold define
+\begin{align}
+ H_t&=A_t-EC_t/A,\qquad I_t=C_t/A, \nonumber\\
+ T(V,z)&=\max_{0\le t\le h}
+   \bigl[(H_t-k)V+(d-I_t)z\bigr].\label{eq:overshoot}
+\end{align}
+This is the excess of the continuous peak over the endpoint position, and is jointly convex in $(V,z)$.
+
+\begin{theorem}[Sharp travel threshold]\label{thm:travel}
+The maximal safe set is nonempty exactly when $L\ge L_{\min}$. If $\gamma=0$, let $\epsilon=a/D$, $n=\lfloor 2/\epsilon\rfloor$, and $r=2-n\epsilon$. Then
+\begin{equation}\label{eq:undamped}
+ L_{\min}=L_0=Dh^2\left(1+\frac2{\epsilon}
+                  +\frac{r(\epsilon-r)}{2\epsilon}\right).
+\end{equation}
+If $\gamma>0$, let $m=\min\{j\ge1:\beta_j(\rho)\le0\}$ and $z_m=-\beta_m(\rho)/(1+E^m)$. Then
+\begin{align}
+ L_{\min}&=\min_{0\le z\le z_m}J_m(z),\nonumber\\
+ J_m(z)&=\ell+F(\rho+z)-dz+
+                    2T(\beta_{m-1}(\rho+z),z).\label{eq:J}
+\end{align}
+The minimizer is zero when $z_m=0$ or $F'_+(\rho)\ge d$. In the other cases the minimizer is positive and unique. It is obtained by a single phase root and clipping at $z_m$, and a centrally symmetric polygon realizes the threshold. The threshold includes equality for every admitted parameter.
+\end{theorem}
+
+\begin{proof}[Proof of the lower bound]
+Along any viable trajectory with constant $+D$, sum the two equalities in \eqref{eq:hold}. Bounded positions and velocities imply average sampled speed zero and average action $-D$ in the limit. Averaging in the compact convex viable graph therefore yields a viable state-action pair with $v=0$ and $u=-D$. Its $+D$ position is unchanged, and its $-D$ endpoint has speed $-\rho$ and distance at least $\ell$ from the wall it is leaving.
+
+It suffices to consider $L<L_0$. From that endpoint, orient coordinates along the velocity and start with $z_0=0$. For each block starting with speed $\rho+z_i$, use $+D$ in the oriented direction for $m-1$ holds. Set $M=-\beta_m(\rho)$. If $0\le z_i\le M$, the fastest stopping index stays $m$, because $\beta_{m-1}(\rho+z_i)>0$ and $\beta_m(\rho+z_i)=-M+E^m z_i\le0$. The counterfactual $+D$ endpoint in the last hold must have speed $-z_{i+1}\le0$. A positive speed would require displacement at least $F(\rho+z_i)$ from a point already at distance at least $\ell$ from the wall behind it. The net input bound gives $z_{i+1}\le M$. After the last command is chosen, the actual disturbance is $-D$ in that hold. This reverses the orientation and gives the next start speed $\rho+z_{i+1}$. Safety under the counterfactual is required because the two disturbances share the same last command.
+
+Let $v_{i,j}$ be intermediate speeds, $1\le j<m$, and set $v_{i,0}=\rho+z_i$. The previous peak bounds the distance of the current start from its rear wall by $\ell+T(v_{i-1,m-1},z_i)$ from below. The current peak then gives
+\begin{align*}
+ L\ge{}&\ell+T(v_{i-1,m-1},z_i)+k(\rho+z_i)\\
+       &+h\sum_{j=1}^{m-1}v_{i,j}-dz_{i+1}
+        +T(v_{i,m-1},z_{i+1}).
+\end{align*}
+Take block averages and a convergent subsequence. Fixed shifts give equal limiting averages, and convexity bounds the two averaged overshoots from below by $2T(v_{m-1},z)$. The averaged speeds obey $v_j\ge\beta_j(\rho+z)$ and $Ev_{m-1}+z\le aA$, giving $z\le z_m$. For $m>1$, $hv+2T(v,z)$ is increasing in $v$, since its affine slopes are at least $h-2k=d-k\ge0$. We may therefore replace each intermediate speed by its fastest braking value. For $m=1$ the start speed is already $\rho+z$. This gives \eqref{eq:J} for both positive and zero damping.
+
+When $\gamma=0$, $d=k=h/2$ and $F'_+(\rho)\ge d$, so $F(\rho+z)-dz\ge F(\rho)$ and the minimum is $L_0$. Summing the arithmetic sequence in $F(\rho)$ gives \eqref{eq:undamped}.
+\end{proof}
+
+\paragraph{Computing the positive minimizer}
+For $z_m>0$, $F(\rho+z)$ is affine on the feasible interval, with slope
+$\sigma=k+h\sum_{j=1}^{m-1}E^j=F'_+(\rho)$.
+The right derivative of $J_m$ at zero is $\sigma-d$. For a positive $z$, the peak occurs at a unique phase $\tau$ where
+\[
+ \frac{z}{V_0+E^{m-1}z}=\frac{E_\tau-E}{1-E_\tau},
+ \qquad V_0=\beta_{m-1}(\rho).
+\]
+The phase decreases strictly with $z$. By differentiating the maximum in \eqref{eq:overshoot},
+\[
+ J_m'(z)=\sigma-d+2\big[E^{m-1}(H_\tau-k)+d-I_\tau\big].
+\]
+As a function of phase, the right side is strictly concave. It is bounded below by $2(H_t-I_t)+d-k$ on $[0,h/2]$. This lower bound is positive there since its values at $0$ and $h/2$ are positive, the latter by strict concavity of $A_t$. At $h$ its value is $\sigma-d$ and its phase derivative is $-2$. Thus if $\sigma\ge d$, the objective increases immediately to the right of zero and convexity gives the unique minimum there. If $\sigma<d$, the phase function has a unique root $\tau_f\in(h/2,h)$. With $r_f=(E_{\tau_f}-E)/(1-E_{\tau_f})$ the minimizer is $\min\{z_m,r_f V_0/(1-E^{m-1}r_f)\}$. Its peak phase $\tau$ exceeds $h/2$. This gives $dz<k\beta_{m-1}(\rho+z)$, since a zero-net-displacement hold with decreasing exponential velocity has its zero crossing strictly before $h/2$.
+
+\paragraph{Attainment at zero reversal}
+Define the stopping-distance set
+\begin{equation}\label{eq:KF}
+ K_F=\{(x,v):-W+F((-v)_+)\le x\le W-F(v_+)\}.
+\end{equation}
+It is invariant for $L\ge L_0$. At its right boundary and $v\ge0$, let $\alpha=(Ev-aA)_+$ and choose the command with $+D$ endpoint speed $\alpha$. The identity $F(v)=kv+d\alpha+F(\alpha)$ puts this endpoint on the same boundary. The $-D$ endpoint is displaced by $(-\ell,-\rho)$. If $\alpha\le\rho$, membership follows from $F(\alpha)+F(\rho-\alpha)\le F(\rho)$ and $L\ge L_0$. If $\alpha\ge\rho$, position increases under either extreme and the reflected stopping-distance inequality is immediate. Under $+D$ position is nondecreasing, and under $-D$ any interior turning point is a maximum. The endpoints and the upper envelope thus enforce both walls throughout the hold. Reflection and convexity complete the construction.
+
+\paragraph{Attainment with reversal}
+Use the positive minimizer and put $s=\rho+z$, $v_j=\beta_j(s)$ for $0\le j<m$, and
+\begin{align*}
+ b_0&=\tfrac12\big[(d-k)s-h\textstyle\sum_{j=1}^{m-1}v_j\big],
+ & c&=\ell-b_0,\\
+ x_0&=b_0,\qquad x_{j+1}=x_j+kv_j+dv_{j+1}.
+\end{align*}
+Here $b_0>0$, since $v_j\le E^js$ and $\sigma<d$. Let $g$ interpolate $(v_j,c-x_j)$ and $(-z,0)$, and extend it constantly by zero on $[-s,-z]$. Define
+\begin{equation}\label{eq:polygon}
+ \mathcal P=\{(x,v): |v|\le s,\ -c+g(-v)\le x\le c-g(v)\}.
+\end{equation}
+The consecutive slopes of $g$ increase: the last-braking slope is $(kv_{m-1}-dz)/(v_{m-1}+z)\in(0,k)$, while earlier slopes are $(kv+dv')/(v-v')>k$ and increase with the larger speed $v$ when $v'=Ev-aA>0$. Thus $g$ is convex and nondecreasing, and $g(s)=2c-\ell<c$. At $P_j=(x_j,v_j)$ choose maximum braking for $j<m-1$ and set the last $+D$ endpoint speed to $-z$. These actions are feasible by $z\le z_m$. The last endpoints are $Q=(c,-z)$ and $-P_0$.
+
+For $m\ge2$, the other right-side vertices have $x=c$ and $v\in\{-z,-s\}$. Choose the $+D$ endpoint speed $q$ from $dq+g(q)=-kv$. It satisfies $0\le q<\rho-v_1<\rho$. Indeed $g(0)\le kz$, and $d(\rho-v_1)>ks$ follows from $dz<kv_{m-1}\le kEs$ and $d-k>hE$ (since $\sigma<d$). This makes $(q-Ev)/A-D$ lie in $[-D,U]$, using $\rho-v_1+Es=\rho+aA$. For each right vertex the $+D$ endpoint has the form $(c-g(q),q)$ with $q\in[-z,s]$. The $-D$ endpoint is in $\mathcal P$ since
+$g(q)+g(\rho-q)\le g(s)+g(-z)=2c-\ell$.
+Reflection gives all other endpoints. On the braking prefix the upper trajectory increases, and its last maximum is $c+T(v_{m-1},z)$. For initial positive speeds the lower trajectory has its minimum at an endpoint. At the vertices with nonpositive initial speed the upper trajectory has its maximum at an endpoint, and the lower trajectory stays nonincreasing since $q<\rho$.
+
+For $m=1$ write $g(v)=M(v+z)_+$ and use the linear command
+$u=-[(x+kv)/(d+M)+Ev]/A$. The identity $d+M=hs/(\rho+2z)$ and the vertex bound $|x+kv|\le hs/2$ give $|u|\le D+(Es+z)/A\le U$. The two sample endpoints satisfy $|v'|\le s$, $|x'|\le c$, and $x'+Mv'=\pm(c-Mz)$, proving membership in \eqref{eq:polygon}. For the $+D$ trajectory the position coefficients of $x$ and $v$ are nonnegative: the first is $1-C_t/[A(d+M)]$ and the second is at least $A_t-AC_t/C\ge0$ by concavity of $A_t$. Its positive-speed vertices are dominated by $P_0$, so the upper peak is at most $c+T(s,z)$. At nonpositive-speed vertices the maximum is at an endpoint. Reflection bounds the lower peak.
+
+In both cases $2[c+T(v_{m-1},z)]=J_m(z)$. Interpolating the vertex actions yields safety for all states in the polygon under each disturbance, since the trajectory at a fixed disturbance is affine in initial state and control and the endpoint constraints have the required signs. The same centered polygon works for any larger travel.
+
+\begin{corollary}\label{cor:hmax}
+For $\gamma=0$ the largest period with a nonempty safe set is $\sqrt{L/L_{\min}(1)}$, where $L_{\min}(1)$ is \eqref{eq:undamped} at $h=1$. For $U\ge3D$ it reduces to $\sqrt{L/(2D)}$.
+\end{corollary}
+
+\section{The maximal safe set}\label{sec:kernel}
+
+Put $y=x+kv$, and define $\alpha_t=1/C_t$, $\zeta_t=A_t/C_t$, and $b_t=W/C_t-D$ for $t>0$. At any viable state, the two extreme endpoint positions differ by $\ell$, so $W\ge DC$. We assume this inequality below. The physical one-hold command interval is
+\begin{align}
+ u_{\rm lo}(X)&=\max\{-U,\sup_{0<t\le h}(-b_t-\alpha_tx-\zeta_tv)\},\nonumber\\
+ u_{\rm hi}(X)&=\min\{ U,\inf_{0<t\le h}( b_t-\alpha_tx-\zeta_tv)\}.\label{eq:controls}
+\end{align}
+An equivalent set of state constraints is $X\in H_{\rm ph}\cap(-H_{\rm ph})$, where the one-sided set $H_{\rm ph}$ has the rows
+\begin{align}
+ x&\le W,\qquad v\le V_{\rm b},\nonumber\\
+ \alpha_tx+\zeta_tv&\le U+b_t &&(0<t\le h),\nonumber\\
+ (\alpha_t-\alpha_h)x+(\zeta_t-\zeta_h)v&\le b_t+b_h &&(0<t<h).
+ \label{eq:phase-rows}
+\end{align}
+The equivalence is for states in the box $|v|\le V_{\rm b}$. To see the last rows, compare every upper bound at $t$ with every lower bound at $s\ge t$. For $v\le0$ the comparison follows from $x\le W$, $b_s\ge0$, and the decrease of $\alpha_t,\zeta_t$. For $v\ge0$ the phase derivative of the lower bound is $-\alpha_s'(W+x+k_s v)$, where $k_s=A_s-E_s C_s/A_s$ and $k_s'=C_s E_s/A_s^2>0$. Thus the largest lower bound on $[t,h]$ is at an endpoint. The comparison at $s=t$ holds from $b_t\ge0$. Reflection covers the reversed ordering of phases. In particular every row has nonnegative coefficients.
+
+Define two types of componentwise nondecreasing affine maps,
+\begin{align}
+ B(X)&=\Phi(X,-a),\nonumber\\
+ G_t(X)&=-\Phi(X,b_t-\alpha_t x-\zeta_t v-D), \quad 0<t\le h.
+ \label{eq:maps}
+\end{align}
+$B$ is the $+D$ end under maximum braking. $G_t$ reflects the $-D$ end of the command making the $+D$ trajectory touch the upper wall at phase $t$. The matrix of $G_t$ has rows
+$(C/C_t-1,CA_t/C_t-A)$ and $(A/C_t,AA_t/C_t-E)$.
+All entries are nonnegative, with strict positivity for $t<h$. Define $\mathcal G(X)=\sup_{0<t\le h}G_t(X)$ coordinatewise. The two suprema are approached with the same phases, since all these points satisfy $x'=-y+dv'$. With $u_g=\inf_t(b_t-\alpha_t x-\zeta_t v)$ one has $\mathcal G(X)=-\Phi(X,u_g-D)$.
+For $x\le W$ and $y\le W$, the tight phase is $h$: the associated trajectory ends at $W$ with nonnegative velocity and its maximum is at an endpoint. For $x<W$ and $y>W$, $v>0$ and the tight phase is the unique solution of $x+k_t v=W$. The limiting case $x=W$, $v>0$ has no physically feasible command.
+
+For $0\le r\le \bar r=W+kV_{\rm b}$, start with \eqref{eq:phase-rows} and the row $y\le r$. Pull each row back under every finite composition of maps in \eqref{eq:maps}, including the identity. All resulting rows have the form
+\begin{equation}\label{eq:pullbacks}
+ a_i x+b_i v\le c_i+e_i r,\qquad a_i,b_i\ge0,\quad e_i\in\{0,1\}.
+\end{equation}
+For a seed row $nX\le c+er$ and a composition $X\mapsto MX+f$, the row data are $(a_i,b_i)=nM$, $c_i=c-nf$, and $e_i=e$. Phases can be restricted to rational multiples of $h$ by continuity. Denote the intersection by $H_r$. Define the upper speed at which the line $x'=y+dv'$ meets $H_r$ by
+\begin{equation}\label{eq:Qr}
+ Q_r(y)=\inf_{i:\, da_i+b_i>0}\frac{c_i+e_i r-a_i y}{da_i+b_i}.
+\end{equation}
+
+\begin{theorem}[Exact kernel and shared control]\label{thm:kernel}
+When $W\ge DC$, the maximal safe set is nonempty exactly when there is $r\in[0,\bar r]$ satisfying
+\begin{equation}\label{eq:r-test}
+ c_i+e_i r\ge0\ (a_i=b_i=0),\qquad Q_r(r)+Q_r(-r)\ge\rho .
+\end{equation}
+The feasible $r$ form a closed interval because the second condition is equivalent to a linear inequality in $r$ for each pair of nonzero rows in \eqref{eq:pullbacks}. With $r^+$ its largest element,
+\begin{equation}\label{eq:kernel}
+ K_L=H_{r^+}\cap(-H_{r^+}).
+\end{equation}
+A viable sampled command at $X\in K_L$ is
+\begin{equation}\label{eq:feedback}
+ u=\frac{\max\{Ev+A(u_{\rm lo}(X)+D),\ \rho-Q_{r^+}(-y)\}-Ev}{A}-D .
+\end{equation}
+For $W<DC$ the kernel is empty.
+\end{theorem}
+
+\begin{proof}
+The intersection $H_r$ is closed, convex and downward closed in the componentwise order. Its defining compositions imply invariance under $B,G_t$, and hence under $\mathcal G$ whenever the latter is finite. For $X\in H_r\cap(-H_r)$ the return line has speeds in $[-Q_r(-y),Q_r(y)]$. The two extreme speeds from one command differ by $\rho$. The attainable interval of upper extreme speeds consistent with both targets is therefore $[\rho-Q_r(-y),Q_r(y)]$. By concavity and evenness of $Q_r(y)+Q_r(-y)$, its minimum on $[-r,r]$ is at the endpoints. The row $x\le W$ bounds each $Q_r$ from above, and \eqref{eq:r-test} then bounds it from below throughout this interval.
+
+It remains to match this target interval with \eqref{eq:controls}. Invariance under $B$ gives the desired upper-speed bound for the action $-U$. Invariance under $G_t$ at $-X$ gives the same bound for each lower-wall action limit. Taking their maximum yields $Ev+A(u_{\rm lo}+D)\le Q_r(y)$. Reflection gives $Ev+A(u_{\rm hi}+D)\ge\rho-Q_r(-y)$. The intervals therefore intersect, and \eqref{eq:feedback} selects their common left endpoint. Because the target rows have coefficients of the same sign, the two resulting extreme endpoints certify the entire disturbance range. The physical action interval certifies the entire hold. Also $2Q_r(0)\ge\rho$, so the downward set contains the origin, giving a nonempty symmetric invariant set. The use of countably many affine rows and phase tests permits a Borel feedback.
+
+For necessity put $H_K=K_L-\mathbb R_{\ge0}^2$ and $r_K=\max_{X\in K_L}|y|$. At any viable $X$, the $+D$ branch dominates $B(X)$, and the reflection of the $-D$ branch dominates $G_t(X)$, since its action obeys every upper-wall limit. Both branches use the same action. Monotonicity extends this preservation to $H_K$. Thus $H_K\subseteq H_{r_K}$. At a viable state with $y=r_K$ the two endpoints are separated by $\rho$ on the return line, proving \eqref{eq:r-test} at $r_K$. As $H_r$ increases with $r$, the set in \eqref{eq:kernel} contains $K_L$. The sufficiency argument gives equality.
+\end{proof}
+
+\begin{corollary}[Critical boundary]\label{cor:boundary}
+At $L=L_{\min}$, the entire segment of zero-speed states is viable. The viable velocities at each $x\in[-W,W]$ are $[-V(-x),V(x)]$, where
+\begin{equation}\label{eq:V}
+ V(x)=\inf_{i:\, b_i>0}\frac{c_i+e_i r^+-a_i x}{b_i}.
+\end{equation}
+For zero optimal reversal, including the undamped case, the critical kernel is exactly the finite polygon $K_F$ in \eqref{eq:KF}. If $\gamma=0$ and $D<U\le3D$, the same threshold and critical kernel apply to the sample-point-only problem with constant disturbances on each hold.
+\end{corollary}
+
+\begin{proof}
+The zero-speed segment is in $K_F$ when $z=0$ and follows from the wall construction below when $z>0$. Formula \eqref{eq:V} follows by fixing $x$ in \eqref{eq:kernel}, so $V$ is concave, nonincreasing, and continuous on the closed travel interval. Continuity at the walls follows from concavity, boundedness and upper semicontinuity.
+
+For the maximality of $K_F$, suppose first that $\sigma_+=F'_+(\rho)\ge d$ at $L=L_0$. If an admissible action at a viable state with $v\ge0$ could produce negative speed $-z$ under $+D$, take $-D$ instead. The new block starts in the opposite orientation with speed $\rho+z$ and clearance at least $\ell+\psi(z)$, where $\psi(z)=\int_0^z q/(a-\gamma q)\,dq\ge z^2/(2a)$. This is the minimum distance traveled in reverse after the counterfactual zero crossing, and $z\le aA$. Allow the stopping index $m(\rho+z)$ to vary with $z$. Holding the oriented disturbance constant up to that index would require displacement at least $F(\rho+z)$ if the counterfactual last speed stayed positive. If it ends at $-z'$, the displacement is at least $F(\rho+z)-dz'$. Safety and convexity then give $d(z'-z)\ge(\sigma_+-d)z+\psi(z)$. This forces unbounded increases from positive $z$, impossible under the action bound. Thus no such reverse endpoint is viable. Following a constant disturbance towards the approached wall then requires at least $F(|v|)$, yielding $K_L\subseteq K_F$. If $\gamma=0$ and $D<U\le3D$, the same argument works with $\psi=0$ because $\sigma_+>d$. For $L<L_0$ the recursion gains the additional strictly positive term $L_0-L$, starting from $z=0$ by viable-graph averaging. These arguments use only the sample constraints and prove the discrete assertion.
+
+The remaining zero-reversal case has $\beta_m(\rho)=0$ and $\sigma_+<d$. At $P=(\ell-W,\rho)$, a block of $m$ holds with $-U$ under $+D$ ends at $(W,0)$, and using $-D$ in the last hold gives $-P$. The drift identity \eqref{eq:drift} below applies with $\tau=h$ and $\eta=A_{mh}/(1+E^m)$. Its last coefficient is $A(d-F'_-(\rho))/(1+E^m)>0$ and earlier coefficients are at least as large, since $A_{mh-t}-\eta E_{mh-t}$ decreases with $t$. On a safe trajectory all its nonnegative terms tend to zero. Block-averaged commands tend to the reference commands, and the averaged state tends to $P$ because the reflected block has eigenvalues $-1,-E^m$, neither equal to one. Consequently $x+\eta v\le\ell-W+\eta\rho$ for every viable state. Any $+D$ reverse endpoint would give a reflected $-D$ endpoint with speed above $\rho$ and position at least $\ell-W$, violating this bound. This again gives $K_L\subseteq K_F$.
+\end{proof}
+
+\section{Geometry of the critical reversal cycle}\label{sec:structure}
+
+Hereafter assume $z>0$ and, unless otherwise stated, take $L=L_{\min}$. Use $P=P_0=(b_0,s)$, the polygon in \eqref{eq:polygon}, and the peak phase $\tau$ from Theorem~\ref{thm:travel}. Set $p_b=(m-1)h$, $T_c=p_b+\tau$, and
+\[
+ \eta=\frac{2A_{T_c}-A_{mh}}{1+E^m},\quad R(X)=x+\eta v,\quad S=R(P).
+\]
+Here $\eta>0$ since $T_c>mh/2$ and $A_t$ is concave. The oriented block is $m-1$ actual $+D$ disturbances, then $-D$, then reflection of the coordinates. Its counterfactual uses $+D$ throughout with the same commands. Let $u^*$ be the last reference command and set
+\[
+ \mu=-\frac{A}{1+E^m}J_m'(z),\quad
+ \mathcal F=\mathcal G\circ B^{m-1},\quad J=D\mathcal F(P).
+\]
+
+\begin{theorem}[Exposed support and return spectrum]\label{thm:support}
+The kernel has the sharp support inequalities $|R(X)|\le S$, with equality precisely at $P$ on the positive side and $-P$ on the negative side. The polygon $\mathcal P$ is strictly contained in the kernel. The two eigenvalues of $J$ satisfy $0<r_2<r_1\le1$. Moreover $r_1=1$ precisely when $\mu=0$, and $\mu>0$ forces $u^*=-U$.
+\end{theorem}
+
+\begin{proof}
+Let $X_i$ be the oriented block start under the fixed actual disturbance sequence, and let $x_i^{\rm cf}(T_c)$ denote the counterfactual position. Linear propagation from $X_i$, subtraction of the reference cycle, and the definition of $\eta$ give
+\begin{equation}\label{eq:drift}
+\begin{split}
+ R(X_{i+1})-R(X_i)
+  &=2[W-x_i^{\rm cf}(T_c)]\\
+  &\quad+\sum_{j=0}^{m-1}\lambda_j(u_{ij}-u_j^*),\\
+ \lambda_j
+  &=2\int_{I_j\cap[0,T_c]} A_{T_c-t}\,dt\\
+  &\quad-\int_{I_j}(A_{mh-t}+\eta E_{mh-t})\,dt ,
+\end{split}
+\end{equation}
+where $I_j=[jh,(j+1)h]$. In particular $\lambda_{m-1}=2C_\tau-C-\eta A=\mu$. The last equality follows by differentiating \eqref{eq:drift} along the algebraic family of reflected cycles parametrized by $z$, using $du^*/dz=-(1+E^m)/A$ and the derivative $J'_m(z)$ of twice the peak. Optimality gives $\mu\ge0$, and $\mu>0$ requires $z=z_m$. Before $T_c$ the integrand for $\lambda_j$ is $(1-2E_{T_c-t}/(1+E^m))/\gamma$, strictly decreasing in $t$. After $T_c$ the integrand is negative. Since the last integral is nonnegative, every earlier $\lambda_j>0$, with $u_j^*=-U$. Thus each slack in the drift is nonnegative on a safe trajectory.
+
+$R(X_i)$ increases to a finite limit. Average states and commands in \eqref{eq:drift}. The limiting averages satisfy reflected periodicity, use maximum braking in the prefix, and yield a counterfactual touching $W$ at $T_c$. Its velocity vanishes there by continuous-time safety. With $r_\tau=(E_\tau-E)/(1-E_\tau)$, the limiting initial velocity $\bar v$ obeys $\bar v=\rho+r_\tau\beta_{m-1}(\bar v)$. The slope of the right side is $r_\tau E^{m-1}<1$, so $\bar v=s$, and the peak condition fixes the position to $b_0$. Therefore the limiting support value is $S$. Equality at the initial point forces all first-block slacks to vanish. Eliminating the last command from zero velocity and peak position gives $x+K_\tau v=b_0+K_\tau s$, where $K_t=A_{p_b}+E^{m-1}k_t$. With $f=E_\tau$ and $e_b=E^{m-1}$,
+\[
+ \eta-K_\tau=e_b f\left(\frac{\tau}{1-f}
+                          -\frac{2}{\gamma(1+E^m)}\right)>0.
+\]
+For the strict sign, $\lambda_{m-1}\ge0$ gives
+\begin{align*}
+ (1+E^m)\gamma\tau-2(1-f)
+ &\ge -(1-E^m)+(1-e_b)f\\
+ &\qquad +(1+E^m)\gamma h/2>0,
+\end{align*}
+using $\sigma<d$, which gives $(1+E^m)\gamma h/2>1-E$. The two distinct lines give the claimed unique point.
+
+For strict inclusion, let $D_w=W-c=T(v_{m-1},z)\in(0,dz)$. From $(W,0)$ choose a $+D$ endpoint speed $q\in(-z,0)$ solving $dq+g(q)=-D_w$. The action $q/A-D$ is admissible and puts both extreme endpoints in $\mathcal P$ by the convexity inequality for $g$ used above. Both trajectories move left from rest, so the hold is safe. This proves viability of both wall rest states outside $\mathcal P$, and of their segment by convexity.
+
+Near $P$ the upper-wall phase is uniquely interior and smooth. The matrix $J$ is positive and
+$\det J=(A E^{m-1}/C_\tau)(k-H_\tau)>0$.
+The gradient of the reference-phase gap is zero at $P$, since the greediest upper-wall action yields tangency there. Differentiating \eqref{eq:drift} with the fixed braking prefix gives
+\begin{equation}\label{eq:diff-drift}
+\begin{split}
+ (1,\eta)J&=(1,\eta)+\mu D(u_g\circ B^{m-1})(P),\\
+ D(u_g\circ B^{m-1})(P)&=-(1,A_{T_c})/C_\tau .
+\end{split}
+\end{equation}
+Evaluation on the positive Perron eigenvector proves the asserted equivalence. Positivity and the determinant identify the smaller eigenvalue.
+\end{proof}
+
+\section{Finite certificates and boundary curvature}\label{sec:certificates}
+
+Let $S_0=\operatorname{conv}(\mathcal P,\pm(W,0))$ and $H_0=S_0-\mathbb R_{\ge0}^2$. The wall construction and convexity make $S_0$ invariant. Set $r_0=\max_{S_0}|y|=c+dz>W$. The reference last endpoints $Q$ and $-P$ lie on the return line with parameter $r_0$ and have speed separation $\rho$. There is strict surplus width on this line: $Q$ is interior to $S_0$, since at $v=-z$ the chord from $(c,-s)$ to $(W,0)$ lies strictly to its right and the left boundary lies strictly to its left. Write the surplus as $\kappa_0>0$. Feasible return points of the seed then persist at $\pm r$ for $r$ slightly above $r_0$.
+
+For $r\ge r_0$, a depth-$N$ outer check for $X$ requires all states along words of length at most $N$ in $B,\mathcal G$ to lie in
+$D_r=H_{\rm ph}\cap\{y\le r,\ R\le S\}$. Denote its set by $H^{\rm out}_{r,N}$. The inner check additionally requires all depth-$N$ states to be in $H_0$, and defines $H^{\rm in}_{r,N}$. Both are closed convex downward sets, jointly convex in $(X,r)$: one can expand $\mathcal G$ into its affine phase maps at each level, using their monotonicity and the common return line. They contain the seed, so checking may stop on entry into $H_0$. The inner sets are invariant under $B,\mathcal G$ since a word with one extra letter stays in $H_0$ after capture. By Theorem~\ref{thm:kernel}, if the inner set provides two speeds of sum at least $\rho$ on the return lines at $\pm r$, its reflection intersection is robustly invariant. For the outer check one may use the largest $r$ passing the analogous test in $[r_0,\bar r]$. This exists since $r_K$ passes, and the outer set at that radius contains the true kernel.
+
+The two word checks reduce to the single path
+\begin{equation}\label{eq:switch}
+ \mathcal T(X)=
+ \begin{cases} B(X),&y\le W,\\ \mathcal G(X),&y>W.\end{cases}
+\end{equation}
+Indeed if $y\le W$, $\mathcal G(X)\le(\ell-W,\rho)<P$ since its tight phase is $h$. If $y\ge W$, $B(X)$ has $x'\le W$ by the physical braking row, and $v'\le(W-y)/d\le0$ by \eqref{eq:hold}. The omitted successor thus enters $H_0$ immediately. Each test at a given $r$ uses at most $N+1$ states.
+
+\begin{theorem}[Sharp certificate depth and representation size]\label{thm:certificates}
+Fix a model with positive optimal reversal and work at $L=L_{\min}$. Let $N_{\rm seed}(\varepsilon)$ be the least depth for a uniform velocity certificate of width at most $\varepsilon$ using the above inner check with a common $r$, including its two return witnesses. Then
+\[
+ N_{\rm seed}(\varepsilon)=
+ \frac{m}{\log(r_1/r_2)}\log(1/\varepsilon)+O(1).
+\]
+The true upper boundary contains a smooth arc to the right of $P$, tangent to the $r_2$ eigenvector and of strictly negative curvature. Continuous piecewise-linear upper and lower bounds of uniform width $\varepsilon$ require and admit $\Theta(\varepsilon^{-1/2})$ segments. Constants depend on the fixed model, and the depth bound refers to the specified seed and verification rule. In the zero-reversal cases the exact critical boundary has a finite piecewise-linear formula.
+\end{theorem}
+
+\begin{proof}
+\emph{Reduction to the critical block.}
+All inequalities below in a state comparison are componentwise. After the first selected reflection, an uncaptured state satisfies $x\ge\ell-W$, $\rho\le v\le s+D_w/\eta$, by comparison with $G_h$ and by $R\le S$. This first reflection occurs after at most a fixed number of brake holds, as $B$ eventually gives $v\le0$, hence capture if the physical rows hold. From such a block start, the first $m-1$ successive brakes have positive endpoint velocities, by $\beta_j(\rho)>0$. Their physical wall rows force $y<W$, so these brakes are selected by \eqref{eq:switch}. On the last hold the brake endpoint speed is at most $-z+E^mD_w/\eta<0$. To obtain the strict sign, note $D_w=zC_{h-\tau}/A_{h-\tau}$, and $k_t>E_t C_t/A_t$ for positive damping since $A_t^2>2E_t C_t$. With $\eta>K_\tau$, $\tau>h/2$, and $C_t/A_t$ increasing, this gives $\eta>E^m C_{h-\tau}/A_{h-\tau}$. Thus the last hold either brakes into the seed or continues via $\mathcal F$.
+
+Every continuing path enters a fixed small neighborhood of $P$ in a uniform bounded number of blocks, provided it passes the checks that far. To see this, use $D_j=S-R(X_j)$ and $q_j=v_j-s$ at block starts. The greedy last action has physical slack $u_g+U\ge0$. From \eqref{eq:drift} and the return-line equation,
+\begin{align}
+ 0\le D_{j+1}&\le D_j,\nonumber\\
+ q_{j+1}&=\Lambda q_j-(D_j+D_{j+1})/(d+\eta),
+ \label{eq:block-recurrence}\\
+ \Lambda&=(\sigma-\eta)/(d+\eta),\qquad |\Lambda|<1.\nonumber
+\end{align}
+For an infinite continuation the limits of $D_j$ and $q_j$ exist. The reference-phase gap tends to zero. Since the whole counterfactual upper trajectory is safe, at that interior reference phase its limiting speed is zero. The last action has a limit by the endpoint speed recurrence. This gives the same scalar fixed-point equation for the limiting block speed as in Theorem~\ref{thm:support}, so the limit state is $P$. The entrance claim follows by compactness: otherwise finite paths of unbounded length staying outside that neighborhood yield an infinite such limit path. The block start bounds above give a common compact box. In the last hold the initial speed is bounded below by the positive $\beta_{m-1}(\rho)$, so admissible braking requires a uniform positive distance to the upper wall at that hold's start. This ensures continuity of the greedy update in the compactness argument. The limit path may be on the seed boundary and still satisfies \eqref{eq:block-recurrence}.
+
+\emph{Upper depth bound by ordered comparison.}
+Suppose $Y\le Z$ and the velocity difference is at least $\delta>0$, with $Z\in H^{\rm out}_{r,N}$. Compare $Z$ along the word selected by $Y$. Both pass the checks until $Y$ is captured. The velocity gap persists through $B$ by the factor $E$ and through $\mathcal G$ by at least $Ak/C>0$, using the velocity coefficient of $G_t$ and a maximizing phase for $Y$. At the local entrance the gap is therefore bounded below by a positive constant times $\delta$.
+
+Use eigen-coordinates $a_1,a_2$ of $Y-P$. If $Y$ is outside $H_0$ and $R(Y)\le S$, then $\|Y-P\|\le C_1|a_2|$: a sufficiently negative first component in these coordinates places $Y$ below $P$, and a sufficiently positive one violates the support bound. Local smoothness gives $|a_2'|\le (r_2+C_2|a_2|)|a_2|$. Taking the neighborhood small, this first gives geometric decay with rate below one, and summing $|a_2|$ bounds the product of the factors $1+C_2|a_2|/r_2$. Consequently $|a_{2,j}|\le C_3r_2^j$ until capture. For a positive left Perron row $l_1$, convexity of $\mathcal F$ gives
+\[
+ l_1(Z_{j+1}-Y_{j+1})\ge
+ (r_1-C_4|a_{2,j}|)l_1(Z_j-Y_j).
+\]
+The product of the relative factors has a positive lower bound, giving ordered gap at least $C_5\delta r_1^j$. The support bound on $Z_j$ demands that this gap be at most $C_6|a_{2,j}|$. Hence after
+\begin{equation}\label{eq:depth}
+ N=\frac{m\log(1/\delta)}{\log(r_1/r_2)}+O(1)
+\end{equation}
+holds, passing the outer check for $Z$ forces capture of $Y$. The bound is uniform in $r\ge r_0$. It permits equality of the initial positions.
+
+For a uniform certificate, let $r_{\rm out}$ be the largest radius passing the finite outer return test and mix it with $r_0$ with a small seed weight $\vartheta$. Mix both outer return points with the seed return points using the same weight. Joint convexity gives two outer witnesses at the mixed radius with surplus width at least $\vartheta\kappa_0$. Shift each speed down by $\vartheta\kappa_0/4$ along its return line. These are ordered lower points with gap of order $\vartheta$ and still supply width at least $\rho$. The depth bound makes them inner witnesses. At any position, mix the outer upper speed at that position with its rest state using the same weight. If the resulting speed exceeds $\vartheta$, lower it by $\vartheta$ and apply the same comparison. Otherwise take the rest state. The reflected state is already under $(W,0)$. This gives an inner upper boundary within $O(\vartheta)$ of the outer one, with $\delta$ in \eqref{eq:depth} a constant multiple of $\vartheta$.
+
+The strict speed gap gives strict physical inequalities in \eqref{eq:phase-rows} for rows with positive speed coefficient, and gives strict $y$ and $R$ bounds. After the first update the position inequality is strict as well: the brake and interior-phase maps have positive position coefficients on the input speed, while $G_h$ places the state at $\ell-W<W$. If necessary the depth estimate can test entrance into the interior of $H_0$: its comparison with $P$ uses that an uncaptured state has some coordinate at least that of $P$, and both omitted-branch tests give strict entry under the speed gap. At initial wall positions the position equality is imposed exactly. These margins permit certified interval checks by refining the enclosure of the single phase root. Outer bounds follow from finite affine pullbacks with rational phases, taking nested cutoffs to the exact tests. The margins allow approximate return and section brackets, with a fixed fraction of the error budget reserved for numerical enclosures.
+
+\emph{The strong stable arc.}
+Let $p_1>0$ be a right Perron vector normalized by $l_1p_1=1$ and write the other eigenvector as $w_2=(b_s,-1)$ with $b_s>0$. At $P$, let $M_0$ be the largest slope $(x-b_0)/(s-v)$ from $P$ to the lower-speed vertices of $S_0$. Thus $H_0$ satisfies $x+M_0v\le b_0+M_0s$ and has an edge in the direction $(M_0,-1)$. To see that $b_s>K_\tau$, apply $J$ to $(K_\tau,-1)$. Its velocity component is $-E^{m-1}r_\tau$ and its position component is $E^{m-1}(k-k_\tau-dr_\tau)<0$. The inequality follows by integrating $k_t'=C_tE_t/A_t^2$ and using that $C_t/A_t^2$ increases, giving $(k-k_\tau)/r_\tau\le A_\tau C/A^2<d$. Hence $l_1(K_\tau,-1)<0$ and $b_s>K_\tau$.
+
+If $M_0>b_s$, the seed edge direction has a positive Perron component. For sufficiently many iterates its derivative under $\mathcal F^j$ has positive velocity component, contradicting preservation of the seed speed cap $s$. If $M_0=b_s$, variation along the edge changes the maximizing phase to first order, since $b_s-K_\tau>0$. Thus the actual greedy image exceeds the fixed-$\tau$ affine image $P+t r_2 w_2$ in both coordinates for small $t>0$, violating the seed supporting row. Therefore $b_s>M_0$.
+
+In local coordinates $X-P=a_1p_1+a_2w_2$ write the equations as $a_1'=r_1a_1+f(a_1,a_2)$ and $a_2'=r_2a_2+g_2(a_1,a_2)$ with quadratic remainders. For $a_{2,0}=t$, construct the fast orbit by solving
+\begin{align}
+ a_{1,j}&=-\sum_{i\ge j} r_1^{j-1-i} f(a_{1,i},a_{2,i}),\nonumber\\
+ a_{2,j}&=t r_2^j+\sum_{0\le i<j} r_2^{j-1-i} g_2(a_{1,i},a_{2,i}).
+ \label{eq:stable-series}
+\end{align}
+For $r_2<\beta<\min(r_1,\sqrt{r_2})$, these expressions are a contraction in the sequence norm weighted by $\beta^{-j}$ on the ball of radius $2|t|$, by the quadratic bound and the summability of both geometric kernels. The fixed point is smooth in $t$, with $a_{1,j}=O(t^2\beta^{2j})$ and $a_{2,j}=t r_2^j(1+O(t))$. Denote its initial graph by $\Gamma(t)=P+t w_2+\psi_1(t)p_1$.
+
+For small $t>0$ this orbit passes the physical rows. Along the fast direction, $D(u_g\circ B^{m-1})(P)w_2=(r_2+E^m)/A>0$, so even a saturated reference action becomes strictly feasible. The remaining physical comparisons are strict at the reference block: the braking prefix endpoints are within $[-c,c]$, and the last $-D$ position minimum is at an endpoint within that interval. The reference switches are strict, so the only uncaptured path is \eqref{eq:stable-series} with its braking prefix. Take one $r>r_0$ close enough that the seed still supplies the two return witnesses. For sufficiently small $t$ all orbit states have $y<r$, and the reflection of $\Gamma(t)$ is dominated by wall rest. By Theorem~\ref{thm:kernel} and \eqref{eq:switch}, omitting the redundant support row if needed, $\Gamma(t)$ is viable. Yet its distance in the seed support row is bounded below by $c_t r_2^j$ along the orbit, since $b_s>M_0$. If one could increase its speed at the same position and stay viable, \eqref{eq:depth} would force capture. Thus $\Gamma(t)$ lies on the actual speed boundary.
+
+At zero, differentiation of \eqref{eq:stable-series} gives
+\[
+ \psi_1''(0)=-\frac{l_1D^2\mathcal F(P)[w_2,w_2]}{r_1-r_2^2}<0 .
+\]
+For the sign, $l_1\mathcal F$ is the maximum over affine phase maps. At the optimal phase its phase second derivative is strictly negative and the mixed derivative in direction $w_2$ is nonzero, because $b_s-K_\tau>0$. Eliminating the phase produces the square of this derivative divided by the magnitude of the phase second derivative. Since $b_s>0$, the graph of velocity versus position has
+$V''(b_0^+)=\psi_1''(0)(b_s p_{1,v}+p_{1,x})/b_s^3<0$.
+
+\emph{Lower depth bound.}
+At a fixed point of the arc, lower its velocity by $\delta$. This is viable by convexity with the rest state. Along the same blocks the separation from the arc is at most $C_7\delta r_1^j$: use the tangent upper estimate from convexity at the upper orbit and the Perron-weighted maximum norm, for which the derivative norm is at most $r_1(1+C_8r_2^j)$. Both start and intermediate points stay in the strict switch neighborhood for small $\delta$. The lower point therefore stays outside the seed as long as $\delta(r_1/r_2)^j$ is below a fixed positive constant. Invariance of the seed excludes earlier entry inside those blocks. By downward closure, no faster point at that position can have a shorter inner-check depth. Setting $\delta=2\varepsilon$ gives the matching lower bound on $N_{\rm seed}(\varepsilon)$.
+
+\emph{Piecewise-linear bounds.}
+On a fixed subinterval where $V''$ is bounded above by a negative constant, the midpoint deviation from the true chord is at least a constant times the squared interval length. Approximating by any affine function with error $\varepsilon$ therefore requires lengths $O(\sqrt\varepsilon)$ and at least $\Omega(\varepsilon^{-1/2})$ segments. For the upper bound, $V$ is nonincreasing and concave and satisfies $V(W-u)\le C_9\sqrt u$ by the continuous braking distance. In a dyadic shell at wall distance $[R,2R]$, its total slope drop is at most $C_{10}/\sqrt R$. Split an interval if the certified midpoint deviation from its chord exceeds a fixed fraction of $\varepsilon$, using section brackets of width at most $\varepsilon/64$. A concave residual that vanishes at both endpoints is bounded by twice its midpoint value, so accepted chords and raised upper chords give valid bounds. Every split at length $l$ consumes slope drop at least $c\varepsilon/l$. The number of splits at that length is at most $\min(R/l,C l/(\varepsilon\sqrt R))$. Summing over lengths gives $O(1+R^{1/4}\varepsilon^{-1/2})$ per shell. A final wall tail of length $O(\varepsilon^2)$ takes one segment by the square-root bound. The shell sum is $O(\varepsilon^{-1/2})$. The resulting lower chords join points of the same invariant inner set, and the upper and lower bounds certify both velocity signs by reflection.
+\end{proof}
+
+\section{Sensitivity to additional travel}\label{sec:sensitivity}
+
+For the positive-reversal models, write $V_\Delta(\xi)$ for the upper speed of the maximal set at centered position $\xi(W+\Delta/2)$ in travel $L_{\min}+\Delta$, where $-1\le\xi\le1$ and $W=L_{\min}/2$. A viable state can be translated within a larger interval, so $V_\Delta(\xi)\ge V_0(\xi)$. The two zero-multiplier cases have the same neutral Perron eigenvalue but differ in whether the last command has braking reserve.
+
+\begin{theorem}[Sharp travel sensitivity]\label{thm:sensitivity}
+For every fixed model with positive reversal, as $\Delta\downarrow0$,
+\[
+ \max_{\xi\in[-1,1]}[V_\Delta(\xi)-V_0(\xi)]
+   =\Theta\bigl(\omega(\Delta)\bigr),
+\]
+where, in fixed position units,
+\begin{equation}\label{eq:omega}
+ \omega(t)=
+ \begin{cases}
+ \sqrt{t}, & u^*>-U,\\
+ t(1+\log(1/t)), & u^*=-U,\ \mu=0,\\
+ t^\alpha,\quad\alpha=1-\log r_1/\log r_2, & \mu>0 .
+ \end{cases}
+\end{equation}
+The lower bound occurs at a fixed normalized position for each model. In the positive-multiplier case, the depth coefficient $c_{\rm depth}$ in Theorem~\ref{thm:certificates} satisfies $\alpha c_{\rm depth}=m/\log(1/r_2)$.
+\end{theorem}
+
+\begin{proof}
+\emph{Local upper bound.}
+Scale position, velocity, input, and disturbance by $1-e=W/(W+\Delta/2)$, so the walls stay at $\pm W$ while both input bounds decrease by a factor $1-e$. In the scaled model the maps satisfy
+\begin{equation}\label{eq:perturb}
+\begin{split}
+ B_e&=B+ea(C,A),\qquad G_{t,e}=G_t-2De(C,A),\\
+ \mathcal F_e&\ge\mathcal F-C_0e(1,1).
+\end{split}
+\end{equation}
+Write $H_e$ for the downward closure of its true kernel. It is invariant under both one-sided maps. Compactness of state and action and the finite-horizon characterization imply upper semicontinuity of the kernel at $e=0$: in testing any limiting trajectory, scale the disturbance by $1-e$ before taking finite-horizon limits. Thus $\sup_{H_e}R\le S+o(1)$, and a point of $H_e$ dominating $P-o(1)(1,1)$ must lie arbitrarily close to $P$, by uniqueness of the support point.
+
+The graph $\Gamma(t)$ from \eqref{eq:stable-series} extends to small negative $t$ by the same contraction. Its signed height $\mathcal A(X)=a_1-\psi_1(a_2)$ has strictly positive partial derivatives near $P$. For $Z\in H_e$ near $P$ write $Z=\Gamma(t)+q p_1$ with $q=\mathcal A(Z)>0$. Compare $Z_j=\mathcal F_e^j Z$ with $\Gamma_j=\mathcal F^j\Gamma(t)$ and let $l_j=l_1(Z_j-\Gamma_j)$. As long as $l_j\ge C_1 e$, strict positivity of the derivatives preserves coordinate order at the next step by \eqref{eq:perturb}. The support argument keeps these ordered points local. By convexity and $\|\Gamma_j-P\|\le C_2|t| r_2^j$,
+\begin{align}
+ l_{j+1}&\ge(r_1-C_3|t|r_2^j)l_j-C_4 e,\nonumber\\
+ l_j&\ge c_1 q r_1^j-C_5 e\sum_{0\le i<j}r_1^i .
+ \label{eq:comparison}
+\end{align}
+The second inequality follows from the positive lower bound on the product of the relative factors and an upper bound of $r_1$ on each factor.
+
+If $u^*=-U$, the all-$+D$ fastest braking counterfactual at $T_c$ gives the necessary row $(1,A_{T_c})Z_j\le(1,A_{T_c})P$, also for the scaled model because it has smaller $a$. While ordered, this bounds $l_j$ by $C_6r_2^j$. Choose $N$ so $r_2^N\asymp e$. If $r_1<1$, a sufficiently large $q/(e r_1^{-N})$ preserves order up to $N$ by \eqref{eq:comparison} and violates this cap there. If $r_1=1$, the same holds for a sufficiently large $q/(e(1+N))$ because the accumulated error is $O(eN)$. These yield the saturated branches of \eqref{eq:omega}. If $u^*>-U$, then $r_1=1$. The Hessian of $l_1\mathcal F$ near $P$ is a positive scalar times $(1,K_t)^\top(1,K_t)$ at the local maximizing phase $t$. This is the phase-elimination calculation in the proof of Theorem~\ref{thm:certificates}. It adds a positive term at least $c_2 l_j^2$ to the first inequality of \eqref{eq:comparison} for ordered differences. Divide out the bounded positive product of its linear factors. The resulting sequence satisfies $M_{j+1}\ge M_j+c_3 M_j^2-C_7e$, which grows past every local bound if $q$ exceeds a sufficiently large multiple of $\sqrt e$. In all cases, $\mathcal A(Z)\le C_8\omega(e)$.
+
+\emph{From local to full-travel comparison.}
+Let $r_e$ be the maximum of $|y|$ in the scaled kernel and set $r=\max(r_e,r_0)$. Because the unscaled wider kernel contains the critical seed, $r-r_e=O(e)$. For every $Z=(x,v)\in H_e$, the point $Y=(x,v-M\omega(e))$ is in the original $H_r$ for a sufficiently large fixed $M$. We give the capture argument for this claim.
+
+An ordered velocity gap at least a fixed multiple of $e$ ensures the original physical rows at the lower point. The maximum-braking row improves with larger $a$. In the paired-phase rows of \eqref{eq:phase-rows} the right side changes by $2De$. For phases separated from $h$, the velocity coefficient has a positive lower bound. Near $h$ there is a common positive slack because $W>DC$ (equality would force the two extreme endpoints onto opposite walls with incompatible velocity signs). Thus the gap compensates for the phase-row change. The support in $y$ follows from ordering against $H_e$. If the lower state is not in the seed, follow its path \eqref{eq:switch}, using the corresponding scaled maps for the upper point. A brake retains velocity gap by at least $E$ times the gap minus $O(e)$ and preserves position order when the gap exceeds a fixed multiple of $e$. A continued reflection has its maximizing phase bounded away from $h$: as that phase tends to $h$ its output tends uniformly to $(\ell-W,\rho)<P$. Away from $h$ both velocity coefficients of $G_t$ have a positive lower bound. Again a fixed fraction of the gap minus $O(e)$ survives. These comparisons require the two coordinates to be ordered, with strict gap only in velocity.
+
+The block-start bound and the negative last brake speed used in Theorem~\ref{thm:certificates} persist with $R\le S+o(1)$, since the inequalities forcing the switch sequence are strict. An uncaptured path reaches a fixed small neighborhood of $P$ after a bounded number of checks. Indeed for any fixed number of steps the initial gap $M\omega(e)$ dominates the accumulated $O(e)$ errors, as $\omega(e)/e\to\infty$. Failure of bounded entrance as $e\to0$ would therefore give by compactness an infinite limiting critical block path outside that neighborhood, which \eqref{eq:block-recurrence} excludes.
+
+At entrance the positive signed height gradient and the local upper bound place the lower point below its same-$a_2$ point on $\Gamma$ by at least $c_4 M\omega(e)p_1$. For its critical orbit $Y_j$ and the corresponding curve orbit $Q_j$, monotonicity keeps $Y_j\le Q_j$. As long as the lower point has not entered the seed, it has one coordinate above $P$. Positivity of the local derivatives and $Q_j-P=O(r_2^j)$ then imply $\|Y_j-P\|=O(r_2^j)$: a larger ordered gap would put the next point below $P$ in both coordinates. The argument stays local by choosing a sufficiently small entrance box. Multiplying the derivative factors along this ordered pair gives
+$l_1(Q_j-Y_j)\ge c_5 M\omega(e) r_1^j$ up to entry, so the lower point enters once this exceeds a fixed multiple of $r_2^j$. Meanwhile the gap to the upper scaled trajectory obeys \eqref{eq:comparison} with the lower critical orbit as tangent point. Choose $r_2^N\asymp e$ in the saturated branches and $r_2^N\asymp\sqrt e$ in the free branch. A sufficiently large $M$ keeps this latter gap greater than $C_1 e$ throughout, covers the physical-row perturbations within each block, and forces entry by $N$. The omitted branches already enter the original seed. This proves $Y\in H_r$.
+
+At $r_e$ the scaled kernel supplies two return speeds with sum at least $(1-e)\rho$. Lower each using the preceding claim, then lower further by $(r-r_e)/d$ to relocate to $\pm r$ while keeping both coordinates ordered. Their resulting sum is at least $\rho-O(\omega(e))$. Mix these return points with those of the critical seed, using a seed weight $O(\omega(e))$. Joint convexity in $(X,r)$ and the seed's strict surplus restore the exact width $\rho$ at the mixed radius. At each $x$, apply the same mixing with the rest state to the lowered upper-boundary point, taking rest if its velocity was already small. The point and its reflection are in the mixed one-sided set. Theorem~\ref{thm:kernel} gives original viability at that position, with speed loss $O(\omega(e))$. Undoing the velocity scaling adds $O(e)$, which proves the rate uniformly up to both walls.
+
+\emph{Matching lower bounds.}
+For a free last action, increase the cycle amplitude from $z$ to $z+t$. The strict action reserve and strict net displacement condition allow the polygon construction for every small $t>0$. The nondegenerate phase and $J_m'(z)=0$ give an added travel of $O(t^2)$. For $t=c\sqrt\Delta$ this admits a block start with speed $s+t$ and position $b_0+(d-\sigma)t/2$. The latter remains to the right of the old block start at equal normalized position after accounting for the $O(\Delta)$ normalization change. The nonincreasing velocity boundary then gives the lower bound at $\xi=b_0/W$.
+
+For a saturated last action, fix a small positive $t$ on the actual critical boundary and use $\Gamma_j=\mathcal F^j\Gamma(t)$. Its last greedy action exceeds $-U$ by at least $c_t r_2^j$, by the positive directional derivative along $w_2$. Keep the original coordinates and enlarge each wall by $\delta=\Delta/2$. The new reflected phase maps decrease by $\delta(C,A)/C_t$ at phase $t$ (using the phase subscript on $C_t$), so the new block map is at most $\mathcal F-c_6\delta p_1$. It follows that for a small Perron displacement $q_j\ge0$,
+\begin{align}
+ \mathcal F^{[\delta]}(\Gamma_j+q_j p_1)
+ &\le \Gamma_{j+1}+q_{j+1}p_1,\nonumber\\
+ q_{j+1}&=(r_1+C_9r_2^j+C_9q_j)q_j-c_6\delta .
+ \label{eq:lower-perturb}
+\end{align}
+As long as $q_j\le c_7r_2^j$ with small $c_7$, the last action reserve covers the displacement and the other physical comparisons retain strict slack. All block states fit below a fixed $r>r_0$ close to it, where the original seed still supplies return width. The unselected successors enter the seed by the strict switch comparisons around the reference cycle. When $q_j$ becomes nonpositive the orbit is dominated by the already safe critical arc. The finite chain of inequalities in \eqref{eq:lower-perturb}, together with preservation of the widened one-sided set under both maps, proves viability of the displaced start by the shared-action theorem.
+
+For $r_1<1$, choose $N$ with $r_2^N\asymp\delta$ and $q_0=c_8\delta^\alpha$. While positive, $q_j$ contracts locally, so $\sum_j q_j=O(q_0)$ and the product bound in \eqref{eq:lower-perturb} gives $q_j\le C q_0 r_1^j$. Taking $c_8$ small enforces $q_j\le c_7r_2^j$ until $N$, when the subtraction forces capture. For $r_1=1$, choose $N=\lfloor\log(1/\delta)/(2\log(1/r_2))\rfloor$ and $q_0=c_8\delta\log(1/\delta)$. The products stay bounded up to $N$: a bootstrap $q_j\le Cq_0$ uses $\sum_j r_2^j<\infty$ and $Nq_0=o(1)$. Thus $q_j=o(r_2^N)$, while the accumulated subtraction is at least $c_6\delta N$. Again a sufficiently small $c_8$ forces capture. Since $q_0/\Delta\to\infty$, the displaced point lies at a larger normalized position than the original boundary point. The widened boundary is nonincreasing, so the higher speed is also viable at the fixed original normalized position.
+\end{proof}
+
+\section{Examples}\label{sec:examples}
+
+Set $h=D=1$ and $\gamma=2$. Table~\ref{tab:examples} shows the range of spectral behavior. The actuator value $U_{\rm f}\approx1.43055328434$ is where $z_m$ equals the unconstrained one-hold minimizer. The two zero-multiplier cases have the same return spectrum because their reference actions and phase are the same. At $U=1.1$ the first hold must brake at $-U$ and $z\approx0.002372054$. At $U=1.85$ the one-hold amplitude is approximately $0.060882872$. In both cases the intersample peak of the reversal cycle fits in less travel than $L_0$. Fig.~\ref{fig:hold} shows both disturbance trajectories for the one-hold example at the same selected command.
+
+\begin{table}[t]
+\caption{Critical branches for $h=D=1$ and $\gamma=2$.}\label{tab:examples}
+\centering
+\small
+\begin{tabular}{@{}l r l r r l@{}}
+\toprule
+$U$ & $m$ & $L_{\min}$ & $r_1$ & $r_2$ & $\omega(\Delta)$\\
+\midrule
+$1.034$ & $2$ & $0.966858$ & $0.79810$ & $2.72{\cdot}10^{-5}$ & $\Delta^{0.97855}$\\
+$1.1$ & $2$ & $0.938250$ & $1$ & $3.24{\cdot}10^{-4}$ & $\sqrt\Delta$\\
+$1.35$ & $1$ & $0.858161$ & $0.76923$ & $3.46{\cdot}10^{-3}$ & $\Delta^{0.95370}$\\
+$U_{\rm f}$ & $1$ & $0.856285$ & $1$ & $9.79{\cdot}10^{-3}$ & $\Delta\log(1/\Delta)$\\
+$1.85$ & $1$ & $0.856285$ & $1$ & $9.79{\cdot}10^{-3}$ & $\sqrt\Delta$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+ width=\columnwidth,height=0.55\columnwidth,
+ xlabel={Phase $t/h$},ylabel={Centered position $x(t)$},
+ xmin=0,xmax=1.03,ymin=-0.22,ymax=0.55,
+ xtick={0,0.5,1},ytick={-0.2,0,0.2,0.4},
+ tick label style={font=\small},label style={font=\small},
+ legend style={font=\small,draw=none,at={(0.02,0.04)},anchor=south west},
+ domain=0:1,samples=101,clip=false]
+% One-hold critical start, command, and center-relative trajectories.
+\addplot[thick,blue!65!black]
+ {0.144864527+0.925547589*(1-exp(-2*x))/2
+ -0.430553284*(x/2-(1-exp(-2*x))/4)};
+\addlegendentry{$w=+D$}
+\addplot[thick,red!55!black,dashdotted]
+ {0.144864527+0.925547589*(1-exp(-2*x))/2
+ -2.430553284*(x/2-(1-exp(-2*x))/4)};
+\addlegendentry{$w=-D$}
+\addplot[densely dashed,gray,forget plot] coordinates {(0,0.428142553) (1,0.428142553)};
+\addplot[only marks,mark=*,mark size=1.5pt,blue!65!black,forget plot]
+ coordinates {(0.833791190,0.428142553)};
+\node[above,font=\small] at (axis cs:0.833791190,0.428142553) {$\tau$};
+\node[above,font=\small] at (axis cs:0.12,0.428142553) {Upper wall};
+\end{axis}
+\end{tikzpicture}
+\caption{One critical hold starting at $P$ for $U=1.85$. The $+D$ trajectory reaches the upper wall at the interior phase $\tau$. The $-D$ trajectory ends at $-P$, giving the reflected cycle.}
+\label{fig:hold}
+\end{figure}
+
+\paragraph{Intersample peak}
+For the same $h,D,\gamma$ take $U=4$, and consider disturbances constant on each hold. If position is inspected only at samples, any safe width is at least $2DC$ by the separation of the two endpoints. Starting at rest at the center, $u_j=-(x_j+Av_j)/C$ gives $x_{j+1}=Cw_j$ and $v_{j+1}=-(k/d)v_j+A(w_j-w_{j-1})$, with $w_{-1}=0$. Summing the geometric series yields $|u_j|\le D[1+2A/(d-k)]<4$, so the sample width $2DC\approx0.567667642$ is exact. With continuous position constraints the scalar optimum gives $4DC_\tau\approx0.856285107$. Its lower bound already uses constant extreme disturbances on individual holds, so the discrepancy remains for the same disturbance class and input limit. The peak occurs at $\tau\approx0.833791190$, strictly between samples.
+
+\paragraph{A finite certificate}
+For the free one-hold example $U=1.85$, the small eigenvalue is approximately $0.00978600$ and the depth coefficient is $0.21613201$. An interval evaluation of the entrance and local comparison inequalities yields a sufficient depth of 19 holds at normalized speed tolerance $10^{-3}$ for the depth screening procedure. This counts the holds used to verify a witness with a reserved speed gap. For the saturated example $U=1.35$, direct interval inner and outer bounds give a uniform speed gap below $1.891\times10^{-3}$ using a 32-interval starting grid. The longest inner witness uses six holds.
+
+\section{Conclusion}\label{sec:conclusion}
+
+The sharp travel constraint is attained by an explicit braking and reversal cycle. A scalar common-action condition extends its invariant polygon to the full safe kernel. With positive reversal, the same cycle determines the unique support point, a curved segment of the true boundary, and the spectral gap that governs finite certification. The active last action decides which of three travel-sensitivity laws applies, including the neutral saturated case in which the spectrum alone cannot identify the rate.
+
+% Author-approved funding, competing interests, data, and AI-use declarations
+% may be placed here before submission.
+\begin{thebibliography}{00}
+
+\bibitem[Bamieh et al.(1993)Bamieh, Dahleh, and Pearson]{BamiehDahlehPearson1993}
+Bamieh, B., Dahleh, M.~A., \& Pearson, J.~B. (1993).
+Minimization of the $L^\infty$-induced norm for sampled-data systems.
+\emph{IEEE Transactions on Automatic Control}, 38(5), 717--732.
+\href{https://doi.org/10.1109/9.277236}{doi:10.1109/9.277236}.
+
+\bibitem[Blanchini(1999)]{Blanchini1999}
+Blanchini, F. (1999).
+Set invariance in control.
+\emph{Automatica}, 35(11), 1747--1767.
+\href{https://doi.org/10.1016/S0005-1098(99)00113-2}{doi:10.1016/S0005-1098(99)00113-2}.
+
+\bibitem[Elia and Dahleh(2000)]{EliaDahleh2000}
+Elia, N., \& Dahleh, M.~A. (2000).
+Minimization of the worst case peak-to-peak gain via dynamic programming: State feedback case.
+\emph{IEEE Transactions on Automatic Control}, 45(4), 687--701.
+\href{https://doi.org/10.1109/9.847104}{doi:10.1109/9.847104}.
+
+\bibitem[Gruber and Althoff(2021)]{GruberAlthoff2021}
+Gruber, F., \& Althoff, M. (2021).
+Computing safe sets of linear sampled-data systems.
+\emph{IEEE Control Systems Letters}, 5(2), 385--390.
+\href{https://doi.org/10.1109/LCSYS.2020.3002476}{doi:10.1109/LCSYS.2020.3002476}.
+
+\bibitem[Mitchell et al.(2013)Mitchell, Kaynama, Chen, and Oishi]{MitchellEtAl2013}
+Mitchell, I.~M., Kaynama, S., Chen, M., \& Oishi, M. (2013).
+Safety preserving control synthesis for sampled data systems.
+\emph{Nonlinear Analysis: Hybrid Systems}, 10, 63--82.
+\href{https://doi.org/10.1016/j.nahs.2013.04.003}{doi:10.1016/j.nahs.2013.04.003}.
+
+\bibitem[Rungger and Tabuada(2017)]{RunggerTabuada2017}
+Rungger, M., \& Tabuada, P. (2017).
+Computing robust controlled invariant sets of linear systems.
+\emph{IEEE Transactions on Automatic Control}, 62(7), 3665--3670.
+\href{https://doi.org/10.1109/TAC.2017.2672859}{DOI}.
+
+\bibitem[Schutz et al.(2025)Schutz, Vallon, Recht, and Borrelli]{SchutzEtAl2025}
+Schutz, S., Vallon, C., Recht, B., \& Borrelli, F. (2025).
+On sampling time and invariance.
+\emph{IEEE Control Systems Letters}, 9, 919--924.
+\href{https://doi.org/10.1109/LCSYS.2025.3577235}{doi:10.1109/LCSYS.2025.3577235}.
+
+\end{thebibliography}
+\end{document}
